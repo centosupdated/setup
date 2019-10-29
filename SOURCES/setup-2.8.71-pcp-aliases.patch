@@ -1,0 +1,11 @@
+diff -up setup-2.8.71/aliases.pcp setup-2.8.71/aliases
+--- setup-2.8.71/aliases.pcp	2013-06-07 16:31:32.000000000 +0200
++++ setup-2.8.71/aliases	2019-08-21 14:16:23.086960006 +0200
+@@ -63,6 +63,7 @@ desktop:	root
+ rpcuser:	root
+ rpc:		root
+ nfsnobody:	root
++pcp:		root
+ 
+ ingres:		root
+ system:		root
