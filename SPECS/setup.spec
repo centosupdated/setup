@@ -1,7 +1,7 @@
 Summary: A set of system configuration and setup files
 Name: setup
 Version: 2.12.2
-Release: 2%{?dist}
+Release: 5%{?dist}
 License: Public Domain
 Group: System Environment/Base
 URL: https://pagure.io/setup/
@@ -13,12 +13,27 @@ Requires: system-release
 Conflicts: filesystem < 3
 Conflicts: initscripts < 4.26, bash <= 2.0.4-21
 
+Patch1: setup-2.12.2-lang.csh-typos.patch
+Patch2: setup-2.12.2-pcp-aliases.patch
+Patch3: setup-2.12.2-empty-path.patch
+Patch4: setup-2.12.2-lang.csh-prevent-grep-from-failing.patch
+Patch5: setup-2.12.2-use-full-path-for-non-builtins.patch
+Patch6: setup-2.12.2-nrpe-services.patch
+
 %description
 The setup package contains a set of important system configuration and
 setup files, such as passwd, group, and profile.
 
 %prep
 %setup -q
+
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+
 ./shadowconvert.sh
 
 %build
@@ -100,6 +115,20 @@ end
 %ghost %verify(not md5 size mtime) %config(noreplace,missingok) /etc/fstab
 
 %changelog
+* Wed Oct 30 2019 Martin Osvald <mosvald@redhat.com> - 2.12.2-5
+- rebuilt to fix version
+
+* Wed Oct 09 2019 Martin Osvald <mosvald@redhat.com> - 2.12.2-3
+- add pcp user to /etc/aliases (#1744089)
+- set PATH if it is empty in csh.login (#1744104)
+- lang.csh: prevent grep from failing so scripts do not end
+  prematurely when tcsh -e option in use (#1678706)
+- use full path for non-builtins (#1688302)
+- add nrpe tcp port 5666 to /etc/services (#1730396)
+
+* Wed Sep 25 2019 Martin Osvald <mosvald@redhat.com> - 2.12.2-2.1
+- fix lang.csh script so .cshrc gets read again (#1755360)
+
 * Sat Mar 16 2019 Ondrej Vasik <ovasik@redhat.com> - 2.12.2-2
 - do not ship /etc/hosts.allow and /etc/hosts.deny (no need for them
   as we don't allow tcp_wrappers in RHEL8, #1663556) 
