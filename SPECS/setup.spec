@@ -1,7 +1,7 @@
 Summary: A set of system configuration and setup files
 Name: setup
 Version: 2.8.71
-Release: 10%{?dist}
+Release: 11%{?dist}
 License: Public Domain
 Group: System Environment/Base
 URL: https://pagure.io/setup/
@@ -22,6 +22,8 @@ Patch6: setup-2.8.71-tapeid.patch
 Patch7: setup-2.8.71-shlocal.patch
 Patch8: setup-2.8.71-protocolscrudp.patch
 Patch9: setup-2.8.71-shellsnologin.patch
+Patch10: setup-2.8.71-pcp-aliases.patch
+Patch11: setup-2.8.71-empty-path.patch
 
 %description
 The setup package contains a set of important system configuration and
@@ -39,6 +41,8 @@ setup files, such as passwd, group, and profile.
 %patch7 -p1
 %patch8 -p1
 %patch9 -p1
+%patch10 -p1
+%patch11 -p1
 
 ./shadowconvert.sh
 
@@ -127,6 +131,10 @@ end
 %ghost %verify(not md5 size mtime) %config(noreplace,missingok) /etc/fstab
 
 %changelog
+* Wed Aug 21 2019 Martin Osvald <mosvald@redhat.com> - 2.8.71-11
+- add pcp to /etc/aliases (#1609875)
+- set PATH if it is empty in csh.login (#1625629)
+
 * Thu Jun 21 2018 Ondrej Vasik <ovasik@redhat.com> - 2.8.71-10
 - fix crudp name in /etc/protocols (#1566469)
 - do not list /sbin/nologin and /usr/sbin/nologin in /etc/shells
