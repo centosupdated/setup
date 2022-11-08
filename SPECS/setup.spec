@@ -1,7 +1,7 @@
 Summary: A set of system configuration and setup files
 Name: setup
 Version: 2.12.2
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: Public Domain
 Group: System Environment/Base
 URL: https://pagure.io/setup/
@@ -19,6 +19,8 @@ Patch3: setup-2.12.2-empty-path.patch
 Patch4: setup-2.12.2-lang.csh-prevent-grep-from-failing.patch
 Patch5: setup-2.12.2-use-full-path-for-non-builtins.patch
 Patch6: setup-2.12.2-nrpe-services.patch
+Patch7: setup-2.12.2-csh.login-unset-p.patch
+Patch8: setup-2.12.2-bashrc-remove-VTE-specific-PROMPT_COMMAND.patch
 
 %description
 The setup package contains a set of important system configuration and
@@ -33,6 +35,8 @@ setup files, such as passwd, group, and profile.
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
 
 ./shadowconvert.sh
 
@@ -52,11 +56,9 @@ rm -f %{buildroot}/etc/COPYING
 rm -f %{buildroot}/etc/hosts.allow
 rm -f %{buildroot}/etc/hosts.deny
 mkdir -p %{buildroot}/var/log
-touch %{buildroot}/var/log/lastlog
 touch %{buildroot}/etc/environment
 chmod 0644 %{buildroot}/etc/environment
 chmod 0400 %{buildroot}/etc/{shadow,gshadow}
-chmod 0644 %{buildroot}/var/log/lastlog
 touch %{buildroot}/etc/fstab
 mkdir -p %{buildroot}/etc/profile.d
 echo "#Add any required envvar overrides to this file, it is sourced from /etc/profile" >%{buildroot}/etc/profile.d/sh.local
@@ -118,11 +120,15 @@ end
 %config(noreplace) /etc/profile.d/csh.local
 /etc/profile.d/lang.{sh,csh}
 %config(noreplace) %verify(not md5 size mtime) /etc/shells
-%ghost %attr(0644,root,root) %verify(not md5 size mtime) /var/log/lastlog
 %ghost %verify(not md5 size mtime) %config(noreplace,missingok) /etc/fstab
 /etc/dnf/protected.d/%{name}.conf
 
 %changelog
+* Mon May 09 2022 Martin Osvald <mosvald@redhat.com> - 2.12.2-7
+- Move /var/log/lastlog ownership to systemd (#2044589)
+- tcsh sets variable p to /usr/sbin from /etc/csh.login (#1945400)
+- bashrc: Don't set up VTE-specific PROMPT_COMMAND (#1917934)
+
 * Wed Apr 15 2020 Pavel Zhukov <pzhukov@redhat.com> - 2.12.2-6
 - make setup protected package (#1755997)
 
